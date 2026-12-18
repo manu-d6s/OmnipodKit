@@ -1458,21 +1458,6 @@ extension OmniPumpManager {
         }
     }
 
-    /// With the early control enable, also set desired sensor type G7 at activation.
-    var earlyControlG7TypeForNextPod: Bool {
-        get {
-            guard state.podType.isO5 else { return false }
-            if let pod = state.podState { return pod.earlyControlDesiredSensorType == 7 }
-            return state.earlyControlG7TypeForNextPod
-        }
-        set {
-            setState { state in
-                guard state.podState == nil, state.podType.isO5 else { return }
-                state.earlyControlG7TypeForNextPod = newValue
-            }
-        }
-    }
-
     // Called on the main thread. `acceptingNonInsuletCertificate` applies only to this attempt.
     func pairAndPrime(acceptingNonInsuletCertificate: Bool = false, completion: @escaping (PumpManagerResult<TimeInterval>) -> Void) {
 
@@ -1575,8 +1560,7 @@ extension OmniPumpManager {
         func blePairSetupPrimePod(blePodComms: BlePodComms) {
             blePodComms.blePairAndSetupPod(timeZone: .currentFixed, insulinType: insulinType,
                 acceptingNonInsuletCertificate: acceptingNonInsuletCertificate, messageLogger: self,
-                earlyControlEnable: self.earlyControlEnableForNextPod,
-                earlyControlG7Type: self.earlyControlEnableForNextPod && self.earlyControlG7TypeForNextPod) { (result) in
+                earlyControlEnable: self.earlyControlEnableForNextPod) { (result) in
                 switch result {
                 case .success:
                     // Calls completion
@@ -3807,7 +3791,6 @@ extension OmniPumpManager: PodCommsDelegate {
 
                 state.updatePodStateFromPodComms(podState)
                 state.earlyControlEnableForNextPod = false
-                state.earlyControlG7TypeForNextPod = false
 
                 return (newFault, oldAlerts, newAlerts)
             }

@@ -20,7 +20,6 @@ public struct OmniPumpManagerState: RawRepresentable, Equatable {
     var isOnboarded: Bool = false
 
     var earlyControlEnableForNextPod: Bool = false
-    var earlyControlG7TypeForNextPod: Bool = false
 
     // XXX still needs be declared public with the current Trio implementation
     public private(set) var podState: PodState?
@@ -319,7 +318,6 @@ public struct OmniPumpManagerState: RawRepresentable, Equatable {
         )
 
         self.earlyControlEnableForNextPod = rawValue["earlyControlEnableForNextPod"] as? Bool ?? false
-        self.earlyControlG7TypeForNextPod = rawValue["earlyControlG7TypeForNextPod"] as? Bool ?? false
 
         if let rawUnstoredDoses = rawValue["unstoredDoses"] as? [UnfinalizedDose.RawValue] {
             self.unstoredDoses = rawUnstoredDoses.compactMap( { UnfinalizedDose(rawValue: $0) } )
@@ -405,7 +403,6 @@ public struct OmniPumpManagerState: RawRepresentable, Equatable {
         var value: [String : Any] = [
             "isOnboarded": isOnboarded,
             "earlyControlEnableForNextPod": earlyControlEnableForNextPod,
-            "earlyControlG7TypeForNextPod": earlyControlG7TypeForNextPod,
             "timeZone": timeZone.secondsFromGMT(),
             "basalSchedule": basalSchedule.rawValue,
             "unstoredDoses": unstoredDoses.map { $0.rawValue },
