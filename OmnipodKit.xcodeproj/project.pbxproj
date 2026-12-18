@@ -206,8 +206,6 @@
 				PumpManagerUI/Views/NotificationSettingsView.swift,
 				PumpManagerUI/Views/O5G7AddView.swift,
 				PumpManagerUI/Views/O5G7IdentityFields.swift,
-				PumpManagerUI/Views/O5G7IdentityView.swift,
-				PumpManagerUI/Views/O5G7TypeExperimentView.swift,
 				PumpManagerUI/Views/O5KeyFetchView.swift,
 				PumpManagerUI/Views/O5KeySetupView.swift,
 				PumpManagerUI/Views/OmniReservoirView.swift,

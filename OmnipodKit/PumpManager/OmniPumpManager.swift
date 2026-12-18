@@ -2324,29 +2324,6 @@ extension OmniPumpManager {
         }
     }
 
-    /// Experimental, one shot per Pod: sends a Dexcom G7 identity to the active O5 Pod.
-    func sendO5G7Identity(pairingCode: String, serialNumber: String) async throws -> String {
-        guard self.hasActivePod else {
-            throw OmniPumpManagerError.noPodPaired
-        }
-        guard state.podType.isO5 else {
-            throw PodCommsError.diagnosticMessage(str: "The G7 identity is only available for an Omnipod 5 Pod")
-        }
-
-        return try await withCheckedThrowingContinuation { continuation in
-            self.runSession(withName: "Send O5 G7 Identity") { (result) in
-                switch result {
-                case .success(let session):
-                    continuation.resume(with: Result {
-                        try session.sendO5G7Identity(pairingCode: pairingCode, serialNumber: serialNumber)
-                    })
-                case .failure(let error):
-                    continuation.resume(throwing: error)
-                }
-            }
-        }
-    }
-
     /// Experimental G7 type experiment, step 1. See O5G7TypeExperiment.
     func setO5G7DesiredType() async throws -> String {
         try await runO5Session(withName: "Set O5 G7 Desired Type") { try $0.setO5G7DesiredType() }
