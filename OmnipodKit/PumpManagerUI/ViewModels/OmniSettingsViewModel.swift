@@ -732,15 +732,15 @@ extension OmniPumpManager: DiagnosticCommands {
         if let id = pod?.earlyControlEnableID {
             record = (try? O5EarlyControlEnable.record(id: id)) ?? "Activation record unavailable; no operation resumed"
         } else { record = "Early control enable was not armed for this Pod" }
-        var typeRecord = "The G7 type experiment was not run on this Pod"
+        var g7Steps = "No G7 was added to this Pod"
         if let pod {
             do {
-                if let json = try O5G7TypeExperiment.record(target: pod.earlyControlTarget) { typeRecord = json }
+                if let summary = try O5G7TypeExperiment.summary(target: pod.earlyControlTarget) { g7Steps = summary }
             } catch {
-                typeRecord = "G7 type experiment record unavailable: \(error.localizedDescription)"
+                g7Steps = "G7 steps unavailable: \(error.localizedDescription)"
             }
         }
         return debugDescription + "\n\nEarly control enable activation record:\n" + record
-            + "\n\nG7 type experiment records:\n" + typeRecord
+            + "\n\nG7 steps:\n" + g7Steps
     }
 }

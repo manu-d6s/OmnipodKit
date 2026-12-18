@@ -106,6 +106,28 @@ enum O5G7TypeExperiment {
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
     }
 
+    /// Each step's outcome: phase, when it started and why it stopped, with the number of earlier
+    /// attempts. Leaves out the sensor's pairing code and serial number, which the records and
+    /// their exchanges hold, so it can go into shared diagnostics. Nil if nothing was run.
+    static func summary(target: String, directory: URL? = nil) throws -> String? {
+        var lines: [String] = []
+        for (step, file) in [(typeStep, "type.json"), (batchStep, "batch.json"), (replaceStep, "replace.json")] {
+            let lease = try lease(target, file, directory)
+            let stem = file.replacingOccurrences(of: ".json", with: "")
+            let earlier = ((try? FileManager.default.contentsOfDirectory(at: lease.directory, includingPropertiesForKeys: nil)) ?? [])
+                .filter { $0.lastPathComponent.hasPrefix("\(stem)-attempt-") }.count
+            guard let current = try load(lease) else {
+                if earlier > 0 { lines.append("\(step): \(earlier) earlier attempt(s), none current") }
+                continue
+            }
+            var line = "\(step): \(current.phase), started \(ISO8601DateFormatter().string(from: current.created))"
+            if let reason = current.reason { line += ", \(reason)" }
+            if earlier > 0 { line += " (\(earlier) earlier attempt(s))" }
+            lines.append(line)
+        }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
     private static func phase(of file: String, target: String, directory: URL?) throws -> String? {
         try load(lease(target, file, directory))?.phase
     }

@@ -189,6 +189,17 @@ final class O5G7TypeExperimentTests: XCTestCase {
         XCTAssertTrue(summary.hasPrefix("Identity accepted"))
     }
 
+    func testSummaryGivesEachStepsOutcomeWithoutTheIdentity() throws {
+        XCTAssertNil(try O5G7TypeExperiment.summary(target: target, directory: root))
+        try setType()
+        _ = try sendBatch(code: "4821", serial: "209318476512")
+        let summary = try XCTUnwrap(try O5G7TypeExperiment.summary(target: target, directory: root))
+        XCTAssertTrue(summary.contains("set desired type: verified"))
+        XCTAssertTrue(summary.contains("identity batch: stored"))
+        XCTAssertFalse(summary.contains("4821"))
+        XCTAssertFalse(summary.contains("209318476512"))
+    }
+
     func testRejectedBatchIsNeverRepeated() throws {
         try setType()
         batchReply = "0,ES4.1=-18"; batchStores = false
