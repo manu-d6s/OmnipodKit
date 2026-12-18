@@ -100,7 +100,7 @@ class PodStateTests: XCTestCase {
     func testABolusEndedBeforeItsStartCountsAllOfItEndingNow() throws {
         let now = Date()
         // Started while the clock was an hour ahead
-        let bolus = UnfinalizedDose(doseId: nil, bolusAmount: 0.15, startTime: now.addingTimeInterval(.minutes(55)), scheduledCertainty: .certain, insulinType: .novolog, automatic: true)
+        let bolus = UnfinalizedDose(decisionId: nil, bolusAmount: 0.15, startTime: now.addingTimeInterval(.minutes(55)), scheduledCertainty: .certain, insulinType: .novolog, automatic: true)
 
         let dose = try endedAfterTheClockIsSetBack(bolus, at: now)
 
@@ -111,7 +111,7 @@ class PodStateTests: XCTestCase {
 
     func testAHighTempEndedBeforeItsStartCountsAllOfItEndingNow() throws {
         let now = Date()
-        let tempBasal = UnfinalizedDose(doseId: nil, tempBasalRate: 1, startTime: now.addingTimeInterval(.minutes(55)), duration: .minutes(30), isHighTemp: true, automatic: true, scheduledCertainty: .certain, insulinType: .novolog)
+        let tempBasal = UnfinalizedDose(decisionId: nil, tempBasalRate: 1, startTime: now.addingTimeInterval(.minutes(55)), duration: .minutes(30), isHighTemp: true, automatic: true, scheduledCertainty: .certain, insulinType: .novolog)
 
         let dose = try endedAfterTheClockIsSetBack(tempBasal, at: now)
 
@@ -124,7 +124,7 @@ class PodStateTests: XCTestCase {
 
     func testALowTempEndedBeforeItsStartReducesNothing() throws {
         let now = Date()
-        let tempBasal = UnfinalizedDose(doseId: nil, tempBasalRate: 0, startTime: now.addingTimeInterval(.minutes(55)), duration: .minutes(30), isHighTemp: false, automatic: true, scheduledCertainty: .certain, insulinType: .novolog)
+        let tempBasal = UnfinalizedDose(decisionId: nil, tempBasalRate: 0, startTime: now.addingTimeInterval(.minutes(55)), duration: .minutes(30), isHighTemp: false, automatic: true, scheduledCertainty: .certain, insulinType: .novolog)
 
         let dose = try endedAfterTheClockIsSetBack(tempBasal, at: now)
 
@@ -142,17 +142,17 @@ class PodStateTests: XCTestCase {
             return try XCTUnwrap(UnfinalizedDose(rawValue: raw))
         }
 
-        let bolus = try restored(UnfinalizedDose(doseId: nil, bolusAmount: 0.15, startTime: start, scheduledCertainty: .certain, insulinType: .novolog, automatic: true))
+        let bolus = try restored(UnfinalizedDose(decisionId: nil, bolusAmount: 0.15, startTime: start, scheduledCertainty: .certain, insulinType: .novolog, automatic: true))
         XCTAssertEqual(finishedAt, bolus.finishTime)
         XCTAssertEqual(0.15 / Pod.bolusDeliveryRate, bolus.duration)
         XCTAssertEqual(0.15, DoseEntry(bolus).deliveredUnits)
 
-        let highTemp = try restored(UnfinalizedDose(doseId: nil, tempBasalRate: 0.95, startTime: start, duration: .minutes(30), isHighTemp: true, automatic: true, scheduledCertainty: .certain, insulinType: .novolog))
+        let highTemp = try restored(UnfinalizedDose(decisionId: nil, tempBasalRate: 0.95, startTime: start, duration: .minutes(30), isHighTemp: true, automatic: true, scheduledCertainty: .certain, insulinType: .novolog))
         XCTAssertEqual(finishedAt, highTemp.finishTime)
         XCTAssertEqual(.minutes(30), highTemp.duration)
         XCTAssertEqual(0.475, DoseEntry(highTemp).deliveredUnits)
 
-        let lowTemp = try restored(UnfinalizedDose(doseId: nil, tempBasalRate: 0, startTime: start, duration: .minutes(30), isHighTemp: false, automatic: true, scheduledCertainty: .certain, insulinType: .novolog))
+        let lowTemp = try restored(UnfinalizedDose(decisionId: nil, tempBasalRate: 0, startTime: start, duration: .minutes(30), isHighTemp: false, automatic: true, scheduledCertainty: .certain, insulinType: .novolog))
         XCTAssertEqual(finishedAt, lowTemp.startTime)
         XCTAssertEqual(0, lowTemp.duration)
     }

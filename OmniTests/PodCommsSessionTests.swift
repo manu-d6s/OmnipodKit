@@ -301,7 +301,7 @@ class PodCommsSessionTests: XCTestCase, PodCommsSessionDelegate {
         // The pod accepted a temp basal 40 s into the fault's minute, so the fault time (minute 100) is before it started
         let tempBasalStart = activatedAt + .minutes(100) + 40
         let lastAnswer = tempBasalStart + 1
-        podState.unfinalizedTempBasal = UnfinalizedDose(doseId: nil, tempBasalRate: 1, startTime: tempBasalStart, duration: .minutes(30), isHighTemp: false, automatic: true, scheduledCertainty: .certain, insulinType: .novolog)
+        podState.unfinalizedTempBasal = UnfinalizedDose(decisionId: nil, tempBasalRate: 1, startTime: tempBasalStart, duration: .minutes(30), isHighTemp: false, automatic: true, scheduledCertainty: .certain, insulinType: .novolog)
         podState.podTimeUpdated = lastAnswer
         let session = PodCommsSession(podState: podState, transport: mockTransport, delegate: self)
         session.mockCurrentDate = activatedAt + .minutes(105)
@@ -391,7 +391,7 @@ class PodCommsSessionTests: XCTestCase, PodCommsSessionDelegate {
         let activatedAt = Date().addingTimeInterval(.hours(-3))
         podState.expiresAt = activatedAt + Pod.nominalPodLife
         let bolusStart = activatedAt + .minutes(99.5)
-        podState.unfinalizedBolus = UnfinalizedDose(bolusAmount: 2, startTime: bolusStart, scheduledCertainty: .certain, insulinType: .novolog)
+        podState.unfinalizedBolus = UnfinalizedDose(decisionId: nil, bolusAmount: 2, startTime: bolusStart, scheduledCertainty: .certain, insulinType: .novolog)
         let session = PodCommsSession(podState: podState, transport: mockTransport, delegate: self)
         session.mockCurrentDate = activatedAt + .minutes(100.5)
 
