@@ -192,6 +192,7 @@ final class O5G7TypeExperimentTests: XCTestCase {
     func testSummaryGivesEachStepsOutcomeWithoutTheIdentity() throws {
         XCTAssertNil(try O5G7TypeExperiment.summary(target: target, directory: root))
         try setType()
+        sent = ("4821", "209318476512")
         _ = try sendBatch(code: "4821", serial: "209318476512")
         let summary = try XCTUnwrap(try O5G7TypeExperiment.summary(target: target, directory: root))
         XCTAssertTrue(summary.contains("set desired type: verified"))
